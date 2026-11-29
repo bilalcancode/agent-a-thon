@@ -74,11 +74,12 @@ Each milestone: plan → build → verify (checklist) → commit → next.
 - **Verify:** stream works on Vercel; Lighthouse/a11y pass; looks great on laptop + mobile
 - Done: `POST /api/stage` (NDJSON, schema-validated state, server-enforced stage order, per-IP limits, cold-start budget check, sanitized errors); light editorial design system; landing page driven by real recorded data
 
-### M4 — The live "war room" UI
+### M4 — The live "war room" UI ✅
 
 - Agent roster with live status; streaming activity timeline (tools, handoffs, red-team send-backs)
 - Results workspace: compliance matrix, solution, estimate, red-team scorecard, bid/no-bid verdict
 - **Verify:** a judge with zero instructions understands what's happening within 10 seconds
+- Done: pure `reduceView` drives live and replay identically (tested on a real recording); replay plays a ~6 min run in ~1 min with holds on key moments; `/bid/[sample]` replays (static), `/bid/new` runs live; full live run verified in the browser (5m16s, $0.51)
 
 ### M5 — Resilience (judging runs for weeks; key has a $25 cap)
 

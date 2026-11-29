@@ -22,7 +22,18 @@ export function getRecording(sampleId: string): Recording | undefined {
   return RECORDINGS[sampleId];
 }
 
+/**
+ * Events as sent to the browser for replay. Each agent's full output is already in
+ * the stage results, so the duplicate copy is dropped to keep the page light.
+ */
+export function clientEvents(sampleId: string): BidEvent[] | undefined {
+  return getRecording(sampleId)?.events.map((e) =>
+    e.type === "agent_output" ? { ...e, output: null } : e,
+  );
+}
+
 export interface RecordingSummary {
+  costUsd: number;
   scores: number[];
   decision: BidResult["decision"]["decision"];
   winProbability: number;
@@ -43,6 +54,7 @@ export function summarize(sampleId: string): RecordingSummary | undefined {
   const result = recording && resultOf(recording);
   if (!recording || !result) return undefined;
   return {
+    costUsd: result.usage.costUsd,
     scores: result.reviews.map((r) => r.overall_score),
     decision: result.decision.decision,
     winProbability: result.decision.win_probability_pct,
