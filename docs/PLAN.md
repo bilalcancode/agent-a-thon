@@ -81,11 +81,12 @@ Each milestone: plan → build → verify (checklist) → commit → next.
 - **Verify:** a judge with zero instructions understands what's happening within 10 seconds
 - Done: pure `reduceView` drives live and replay identically (tested on a real recording); replay plays a ~6 min run in ~1 min with holds on key moments; `/bid/[sample]` replays (static), `/bid/new` runs live; full live run verified in the browser (5m16s, $0.51)
 
-### M5 — Resilience (judging runs for weeks; key has a $25 cap)
+### M5 — Resilience (judging runs for weeks; key has a $25 cap) ✅
 
 - Recorded real runs for every sample → replay mode with identical UI if the gateway fails/budget is gone
 - Cache sample results; per-IP rate limit; graceful error states
 - **Verify:** with the key removed, the app still demos fully
+- Done: verified with a blanked key: replays, landing and 404 work; health reports replay; /api/stage 503s; /bid/new shows a paused notice and disables the run. Known limitation: unknown sample URLs render the 404 page with HTTP 200 (dynamicParams is unavailable with Cache Components)
 
 ### M6 — Polish
 

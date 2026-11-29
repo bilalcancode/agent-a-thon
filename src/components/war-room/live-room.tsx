@@ -6,6 +6,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { MAX_RFP_CHARS } from "@/lib/bid/state";
+import { useAvailability } from "@/lib/client/use-availability";
 import type { SampleRfp } from "@/lib/samples";
 import { cn } from "@/lib/ui/cn";
 import { useLiveRun } from "./use-bid-run";
@@ -16,6 +17,7 @@ const MIN_RFP_CHARS = 200;
 /** Paste an RFP, then watch the agents work it live. */
 export function LiveRoom({ examples }: { examples: Pick<SampleRfp, "id" | "title" | "text">[] }) {
   const { view, start, cancel } = useLiveRun();
+  const availability = useAvailability();
   const [title, setTitle] = useState("");
   const [rfpText, setRfpText] = useState("");
 
@@ -88,6 +90,19 @@ export function LiveRoom({ examples }: { examples: Pick<SampleRfp, "id" | "title
           />
         </ul>
 
+        {availability === "replay" && (
+          <div className="mt-8 flex flex-wrap items-center gap-3 rounded-xl bg-caution-soft px-4 py-3 text-sm text-caution ring-1 ring-caution/15">
+            <CircleAlert className="size-4 shrink-0" />
+            <span className="flex-1">
+              Live runs are paused right now: the shared model budget is reserved. The recorded runs
+              are real agent runs and show everything the team does.
+            </span>
+            <Link href="/#samples" className="font-medium underline underline-offset-2">
+              Watch a recorded run
+            </Link>
+          </div>
+        )}
+
         <form onSubmit={submit} className="mt-10 space-y-5">
           <div>
             <label htmlFor="title" className="text-sm font-medium">
@@ -143,7 +158,7 @@ export function LiveRoom({ examples }: { examples: Pick<SampleRfp, "id" | "title
           </div>
 
           <div className="flex flex-wrap items-center gap-4 pt-2">
-            <Button type="submit" size="lg" disabled={!valid}>
+            <Button type="submit" size="lg" disabled={!valid || availability !== "live"}>
               Run the agents live <ArrowRight className="size-4" />
             </Button>
             <ButtonLink href="/#samples" variant="ghost" size="lg">
