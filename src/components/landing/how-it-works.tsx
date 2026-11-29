@@ -2,6 +2,7 @@ import { BadgeCheck, Calculator, RotateCcw, ShieldCheck, UserRoundX, Wrench } fr
 import { AgentAvatar } from "@/components/agents/agent-avatar";
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { AgentId } from "@/lib/agents/types";
+import { WorkflowDiagram } from "./workflow-diagram";
 
 const STAGES: { name: string; agents: AgentId[]; detail: string }[] = [
   {
@@ -70,7 +71,12 @@ export function HowItWorks() {
           lede="An orchestrator runs the bid in five stages. The Red-Team can reject the draft, and the Architect and Estimator revise it before the Advisor decides."
         />
 
-        <ol className="mt-12 grid gap-3 md:grid-cols-5">
+        <div className="hidden xl:mt-12 xl:block">
+          <WorkflowDiagram />
+        </div>
+
+        {/* Below xl the diagram would be too small to read, so the stages show as cards. */}
+        <ol className="mt-12 grid gap-3 md:grid-cols-5 xl:hidden">
           {STAGES.map((stage, i) => (
             <li
               key={stage.name}
