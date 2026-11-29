@@ -88,10 +88,11 @@ Each milestone: plan → build → verify (checklist) → commit → next.
 - **Verify:** with the key removed, the app still demos fully
 - Done: verified with a blanked key: replays, landing and 404 work; health reports replay; /api/stage 503s; /bid/new shows a paused notice and disables the run. Known limitation: unknown sample URLs render the 404 page with HTTP 200 (dynamicParams is unavailable with Cache Components)
 
-### M6 — Polish
+### M6 — Polish ✅
 
 - Export proposal pack (Markdown / print-to-PDF), paste-your-own-RFP flow, empty/loading states, micro-interactions
 - **Verify:** full click-through review as a judge
+- Done: Markdown bid-pack export (tested on a recording), brand favicon, real run duration shown on finished runs
 
 ### M7 — Ship
 

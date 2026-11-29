@@ -1,10 +1,13 @@
 "use client";
 
-import { ArrowLeft, Clock, DollarSign, Wrench } from "lucide-react";
+import { ArrowLeft, Clock, DollarSign, Download, Wrench } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { bidPackFileName, bidPackMarkdown } from "@/lib/bid/export";
+import type { BidResult } from "@/lib/bid/types";
 import type { RunView } from "@/lib/bid/run-view";
 import { ActivityFeed } from "./activity-feed";
 import { AgentStrip } from "./agent-strip";
@@ -43,7 +46,12 @@ export function WarRoom({
 }) {
   const now = useNow(view.status === "running");
   const end = view.endedAt ?? now;
-  const elapsed = view.startedAt && end > view.startedAt ? end - view.startedAt : 0;
+  // Once finished, show the agents' real run time (a replay plays faster than it ran).
+  const elapsed = view.result
+    ? view.result.durationMs
+    : view.startedAt && end > view.startedAt
+      ? end - view.startedAt
+      : 0;
 
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh">
@@ -72,7 +80,10 @@ export function WarRoom({
             </div>
             {subtitle && <p className="truncate text-xs text-muted">{subtitle}</p>}
           </div>
-          {controls}
+          <div className="flex items-center gap-2">
+            {view.result && <DownloadButton result={view.result} />}
+            {controls}
+          </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line/70 px-5 py-2.5">
           <StageRail view={view} />
@@ -134,5 +145,24 @@ function Meter({ icon, label, value }: { icon: ReactNode; label: string; value: 
       </dt>
       <dd>{value}</dd>
     </div>
+  );
+}
+
+/** Downloads the finished bid pack as a Markdown file, generated in the browser. */
+function DownloadButton({ result }: { result: BidResult }) {
+  const download = () => {
+    const blob = new Blob([bidPackMarkdown(result)], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = Object.assign(document.createElement("a"), {
+      href: url,
+      download: bidPackFileName(result.title),
+    });
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <Button size="sm" onClick={download}>
+      <Download className="size-3.5" /> Download bid pack
+    </Button>
   );
 }
