@@ -6,5 +6,7 @@ export interface SampleRfp {
   sector: string;
   /** One line shown on the sample card. */
   blurb: string;
+  /** Headline facts for the card: budget, timeline, standards. */
+  facts: { budget: string; timeline: string; standards: string };
   text: string;
 }

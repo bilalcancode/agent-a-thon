@@ -67,11 +67,12 @@ Each milestone: plan → build → verify (checklist) → commit → next.
 - **Verify:** all 3 samples complete with valid schemas; every stage < 300 s; cost per run measured; recordings saved
 - Results: Harbor 77→83 pass · Meridian 68→74 · Crestline 68→82 pass; all bid-with-conditions
 
-### M3 — Streaming API + design system + landing page
+### M3 — Streaming API + design system + landing page ✅
 
 - `POST /api/run` streams events; input validation, size limits, rate limit
 - Design tokens, typography, components; landing page with one-line value prop and "Run a sample RFP"
 - **Verify:** stream works on Vercel; Lighthouse/a11y pass; looks great on laptop + mobile
+- Done: `POST /api/stage` (NDJSON, schema-validated state, server-enforced stage order, per-IP limits, cold-start budget check, sanitized errors); light editorial design system; landing page driven by real recorded data
 
 ### M4 — The live "war room" UI
 

@@ -7,6 +7,7 @@ export const meridianHealth: SampleRfp = {
   sector: "Healthcare",
   blurb:
     "Online scheduling, digital intake and FHIR integration for a 9-hospital network under HIPAA.",
+  facts: { budget: "Not disclosed", timeline: "24 + 20 weeks", standards: "HIPAA · FHIR R4" },
   text: `REQUEST FOR PROPOSAL: DIGITAL PATIENT ACCESS PLATFORM
 Meridian Health Partners (fictional organisation for demonstration)
 RFP reference: MHP-IT-27-003

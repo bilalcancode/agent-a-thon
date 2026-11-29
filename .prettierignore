@@ -1,4 +1,4 @@
 node_modules
 .next
-recordings
+src/data/recordings
 package-lock.json

@@ -1,11 +1,27 @@
+import { CallToAction, SiteFooter } from "@/components/landing/closing";
+import { Hero } from "@/components/landing/hero";
+import { HowItWorks } from "@/components/landing/how-it-works";
+import { Samples } from "@/components/landing/samples";
+import { SiteHeader } from "@/components/landing/site-header";
+import { Team } from "@/components/landing/team";
+import { heroFeed, overallStats, summarize } from "@/lib/recordings";
+import { SAMPLE_RFPS } from "@/lib/samples";
+
 export default function Home() {
+  const featured = SAMPLE_RFPS[0];
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-      <p className="font-mono text-sm uppercase tracking-widest text-zinc-500">BidRoom</p>
-      <h1 className="max-w-xl text-4xl font-semibold tracking-tight">
-        Your AI bid team turns an RFP into a winning proposal.
-      </h1>
-      <p className="text-zinc-500">The war room is being assembled.</p>
-    </main>
+    <>
+      <SiteHeader />
+      <main className="flex-1">
+        <Hero feedTitle={featured.title} feed={heroFeed(featured.id)} stats={overallStats()} />
+        <Samples
+          samples={SAMPLE_RFPS.map((sample) => ({ sample, summary: summarize(sample.id) }))}
+        />
+        <Team />
+        <HowItWorks />
+        <CallToAction />
+      </main>
+      <SiteFooter />
+    </>
   );
 }

@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { hasLiveGateway } from "@/lib/env";
 import { getLlmClient, modelFor } from "@/lib/llm/client";
+import { isWithinLiveBudget } from "@/lib/llm/usage";
 
 /**
  * Reports whether the LiteLLM gateway is reachable. Never echoes secrets:
@@ -18,7 +19,8 @@ export async function GET() {
     const available = new Set(models.data.map((m) => m.id));
     return Response.json({
       status: "ok",
-      mode: "live",
+      // Live runs stop once the spend guard trips; recorded runs keep working.
+      mode: isWithinLiveBudget() ? "live" : "replay",
       gateway: "reachable",
       models: {
         smart: available.has(modelFor("smart")),

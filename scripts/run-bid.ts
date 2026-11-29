@@ -1,6 +1,6 @@
 /**
  * M2 verification: runs the full bid team on a sample RFP, prints the live
- * timeline, and saves the event stream to recordings/<sample-id>.json for replay.
+ * timeline, and saves the event stream to src/data/recordings/<sample-id>.json for replay.
  *
  *   npm run bid -- harbor-county-permits
  *   npm run bid -- all
@@ -15,6 +15,7 @@ process.loadEnvFile(".env.local");
 
 /** Each stage is its own request in production, so each gets the 300 s hosting limit. */
 const STAGE_TIMEOUT_MS = 290_000;
+const RECORDINGS_DIR = "src/data/recordings";
 
 function log(e: BidEvent, started: number) {
   const t = `${((e.at - started) / 1000).toFixed(1).padStart(6)}s`;
@@ -66,9 +67,9 @@ async function runOne(id: string) {
       executeStage(stage, state, { signal: AbortSignal.timeout(STAGE_TIMEOUT_MS), onEvent }),
   });
 
-  mkdirSync("recordings", { recursive: true });
+  mkdirSync(RECORDINGS_DIR, { recursive: true });
   writeFileSync(
-    `recordings/${sample.id}.json`,
+    `${RECORDINGS_DIR}/${sample.id}.json`,
     JSON.stringify({ sampleId: sample.id, events }, null, 1),
   );
 

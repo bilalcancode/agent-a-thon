@@ -7,6 +7,7 @@ export const crestlineCu: SampleRfp = {
   sector: "Financial services",
   blurb:
     "End-to-end digital lending for auto and personal loans, on a tight budget and a 14-week deadline.",
+  facts: { budget: "$320k cap", timeline: "14 weeks", standards: "TILA · ECOA · GLBA" },
   text: `REQUEST FOR PROPOSAL
 DIGITAL LOAN ORIGINATION FOR CONSUMER LENDING
 Crestline Federal Credit Union (fictional organisation for demonstration)

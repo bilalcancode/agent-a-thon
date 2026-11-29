@@ -7,6 +7,7 @@ export const harborCounty: SampleRfp = {
   sector: "Local government",
   blurb:
     "Replace a 1990s mainframe permit system with a citizen portal and staff workflow, in 9 months.",
+  facts: { budget: "$1.45M cap", timeline: "37 weeks", standards: "FedRAMP · WCAG 2.2" },
   text: `REQUEST FOR PROPOSAL No. HC-DDS-2026-014
 PERMITTING & LICENSING MODERNIZATION
 Issued by: Harbor County Department of Development Services (fictional organisation for demonstration)
