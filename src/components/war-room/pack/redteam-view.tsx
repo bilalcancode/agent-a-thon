@@ -48,8 +48,8 @@ export function RedTeamView({ outputs }: { outputs: BidOutputs }) {
             return (
               <li key={c.criterion} className="text-sm">
                 <div className="flex justify-between gap-3">
-                  <span className="text-ink">{c.criterion}</span>
-                  <span className="font-mono text-xs whitespace-nowrap text-ink-2">
+                  <span className="min-w-0 break-words text-ink">{c.criterion}</span>
+                  <span className="shrink-0 font-mono text-xs whitespace-nowrap text-ink-2">
                     {before && before.score !== c.score && (
                       <span className="text-muted">{before.score} → </span>
                     )}

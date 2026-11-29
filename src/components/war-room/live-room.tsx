@@ -1,14 +1,34 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, CircleAlert, Clock, DollarSign, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CircleAlert,
+  Clock,
+  DollarSign,
+  History,
+  Plus,
+  RotateCcw,
+  ShieldCheck,
+  Square,
+} from "lucide-react";
 import Link from "next/link";
-import { useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { Logo } from "@/components/brand/logo";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { MAX_RFP_CHARS } from "@/lib/bid/state";
 import { useAvailability } from "@/lib/client/use-availability";
+import type { RunView } from "@/lib/bid/run-view";
 import type { SampleRfp } from "@/lib/samples";
 import { cn } from "@/lib/ui/cn";
+import { DECISION_LABEL } from "@/lib/ui/format";
 import { useLiveRun } from "./use-bid-run";
 import { WarRoom } from "./war-room";
 
@@ -20,8 +40,40 @@ export function LiveRoom({ examples }: { examples: Pick<SampleRfp, "id" | "title
   const availability = useAvailability();
   const [title, setTitle] = useState("");
   const [rfpText, setRfpText] = useState("");
+  // The inputs of the latest run, for "Try again" and "Use this RFP again".
+  const [lastInput, setLastInput] = useState<{ title: string; text: string } | null>(null);
+  // Whether the war room is in front. The form comes back for a new RFP, and when the
+  // reader returns to this page after a run has ended; a run in progress stays in front.
+  const [showRun, setShowRun] = useState(false);
 
-  if (view.status !== "idle") {
+  const status = useRef(view.status);
+  useEffect(() => {
+    status.current = view.status;
+  }, [view.status]);
+  // Next.js keeps this page alive but hidden after navigating away (React Activity);
+  // this cleanup runs as it hides.
+  useLayoutEffect(
+    () => () => {
+      if (status.current !== "running") setShowRun(false);
+    },
+    [],
+  );
+
+  const run = (input: { title: string; text: string }) => {
+    setLastInput(input);
+    setTitle("");
+    setRfpText("");
+    setShowRun(true);
+    start(input.title, input.text);
+  };
+
+  // The finished run is kept, and offered again from the form.
+  const newRfp = () => {
+    setShowRun(false);
+    window.scrollTo({ top: 0 });
+  };
+
+  if (showRun && view.status !== "idle") {
     const failed = view.status === "failed";
     const banner = failed ? (
       <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-caution/20 bg-caution-soft px-5 py-2.5 text-sm text-caution">
@@ -35,15 +87,28 @@ export function LiveRoom({ examples }: { examples: Pick<SampleRfp, "id" | "title
     const controls =
       view.status === "running" ? (
         <Button variant="secondary" size="sm" onClick={cancel}>
-          Stop run
+          <Square className="size-3" /> Stop run
         </Button>
       ) : (
-        <Button variant="secondary" size="sm" onClick={() => start(title, rfpText)}>
-          Run again
-        </Button>
+        <>
+          {failed && lastInput && availability === "live" && (
+            <Button variant="secondary" size="sm" onClick={() => run(lastInput)}>
+              <RotateCcw className="size-3.5" /> Try again
+            </Button>
+          )}
+          <Button variant={failed ? "primary" : "secondary"} size="sm" onClick={newRfp}>
+            <Plus className="size-3.5" /> New RFP
+          </Button>
+        </>
       );
     return (
-      <WarRoom view={view} subtitle="Live run on your RFP" controls={controls} banner={banner} />
+      <WarRoom
+        view={view}
+        subtitle="Live run on your RFP"
+        controls={controls}
+        banner={banner}
+        backHref="/"
+      />
     );
   }
 
@@ -52,7 +117,7 @@ export function LiveRoom({ examples }: { examples: Pick<SampleRfp, "id" | "title
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (valid) start(title.trim(), rfpText.trim());
+    if (valid) run({ title: title.trim(), text: rfpText.trim() });
   };
 
   return (
@@ -101,6 +166,21 @@ export function LiveRoom({ examples }: { examples: Pick<SampleRfp, "id" | "title
               Watch a recorded run
             </Link>
           </div>
+        )}
+
+        {view.status !== "idle" && (
+          <LastRun
+            view={view}
+            onOpen={() => setShowRun(true)}
+            onReuse={
+              lastInput
+                ? () => {
+                    setTitle(lastInput.title);
+                    setRfpText(lastInput.text);
+                  }
+                : undefined
+            }
+          />
         )}
 
         <form onSubmit={submit} className="mt-10 space-y-5">
@@ -170,6 +250,44 @@ export function LiveRoom({ examples }: { examples: Pick<SampleRfp, "id" | "title
           )}
         </form>
       </main>
+    </div>
+  );
+}
+
+/** The previous run, so returning to this page never loses it. */
+function LastRun({
+  view,
+  onOpen,
+  onReuse,
+}: {
+  view: RunView;
+  onOpen: () => void;
+  onReuse?: () => void;
+}) {
+  const decision = view.result?.decision;
+  return (
+    <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-surface px-4 py-3 ring-1 ring-line">
+      <History className="size-4 shrink-0 text-muted" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium">Your last run: {view.title}</p>
+        <p className="text-xs text-muted">
+          {decision
+            ? `${DECISION_LABEL[decision.decision]} · ${decision.win_probability_pct}% win probability`
+            : view.status === "failed"
+              ? "Stopped before it finished"
+              : "Still running"}
+        </p>
+      </div>
+      <div className="flex items-center gap-2">
+        {onReuse && (
+          <Button variant="ghost" size="sm" onClick={onReuse}>
+            Use this RFP again
+          </Button>
+        )}
+        <Button variant="secondary" size="sm" onClick={onOpen}>
+          {decision ? "View results" : "Open run"} <ArrowRight className="size-3.5" />
+        </Button>
+      </div>
     </div>
   );
 }

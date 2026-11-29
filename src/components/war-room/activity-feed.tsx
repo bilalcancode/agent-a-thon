@@ -22,40 +22,57 @@ const nameOf = (id: AgentId) => rosterEntry(id)?.short ?? ORCHESTRATOR.short;
 
 export function ActivityFeed({ view }: { view: RunView }) {
   const scroller = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
+  const lastTop = useRef(0);
 
-  // Follow new activity unless the reader has scrolled up to look at something.
+  // Follow new activity (new rows, and rows that grow, like a tool call getting its
+  // result) unless the reader has scrolled up to look at something.
   useEffect(() => {
     const el = scroller.current;
-    if (el && pinned.current) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-  }, [view.feed.length]);
+    const inner = content.current;
+    if (!el || !inner) return;
+    const follow = () => {
+      if (pinned.current) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    };
+    const observer = new ResizeObserver(follow);
+    observer.observe(inner);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div
       ref={scroller}
       onScroll={(e) => {
         const el = e.currentTarget;
-        pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+        const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+        // Only an upward scroll means the reader took over. Content growing, or our own
+        // smooth scroll still on its way down, must not unpin the feed.
+        if (nearBottom) pinned.current = true;
+        else if (el.scrollTop < lastTop.current - 2) pinned.current = false;
+        lastTop.current = el.scrollTop;
       }}
       className="h-full overflow-y-auto px-4 py-4"
       aria-live="polite"
       aria-relevant="additions"
     >
-      {view.feed.length === 0 && (
-        <p className="py-16 text-center text-sm text-muted">The team is getting ready…</p>
-      )}
-      <ol className="space-y-2">
-        {view.feed.map((item) => (
-          <li key={item.id} className="animate-feed-in">
-            <FeedRow item={item} />
-          </li>
-        ))}
-      </ol>
-      {view.status === "running" && (
-        <p className="mt-3 flex items-center gap-2 px-1 text-xs text-muted">
-          <LoaderCircle className="size-3.5 animate-spin" /> Agents are working
-        </p>
-      )}
+      <div ref={content}>
+        {view.feed.length === 0 && (
+          <p className="py-16 text-center text-sm text-muted">The team is getting ready…</p>
+        )}
+        <ol className="space-y-2">
+          {view.feed.map((item) => (
+            <li key={item.id} className="animate-feed-in">
+              <FeedRow item={item} />
+            </li>
+          ))}
+        </ol>
+        {view.status === "running" && (
+          <p className="mt-3 flex items-center gap-2 px-1 text-xs text-muted">
+            <LoaderCircle className="size-3.5 animate-spin" /> Agents are working
+          </p>
+        )}
+      </div>
     </div>
   );
 }

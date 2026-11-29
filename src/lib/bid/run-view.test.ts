@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import recording from "@/data/recordings/harbor-county-permits.json";
 import { replayDelays } from "./replay";
-import { initialView, reduceView, TEAM } from "./run-view";
+import { failView, initialView, reduceView, TEAM } from "./run-view";
 import type { BidEvent } from "./types";
 
 const events = recording.events as unknown as BidEvent[];
@@ -44,6 +44,20 @@ describe("reduceView over a real recorded run", () => {
     const snapshot = JSON.stringify(start);
     events.slice(0, 20).reduce(reduceView, start);
     assert.equal(JSON.stringify(start), snapshot);
+  });
+});
+
+describe("failView", () => {
+  it("stops agents and tool calls that were mid-task", () => {
+    // Cut the run off while the first stage is in progress.
+    const firstTool = events.findIndex((e) => e.type === "tool_call");
+    const midRun = events.slice(0, firstTool + 1).reduce(reduceView, initialView("x", "live"));
+    assert.ok(TEAM.some((id) => midRun.agents[id].status === "working"));
+
+    const stopped = failView(midRun, "Run cancelled.");
+    assert.equal(stopped.status, "failed");
+    assert.ok(TEAM.every((id) => stopped.agents[id].status !== "working"));
+    assert.ok(stopped.feed.every((item) => item.kind !== "tool" || item.status !== "running"));
   });
 });
 

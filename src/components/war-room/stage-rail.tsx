@@ -27,7 +27,10 @@ function stepState(view: RunView, stage: Stage, occurrence: number): StepState {
 
 export function StageRail({ view }: { view: RunView }) {
   return (
-    <ol className="flex items-center gap-1 overflow-x-auto" aria-label="Run progress">
+    <ol
+      className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none]"
+      aria-label="Run progress"
+    >
       {STEPS.map((step, i) => {
         const state = stepState(view, step.stage, step.occurrence);
         const loop = step.stage === "revise" || step.occurrence === 2;

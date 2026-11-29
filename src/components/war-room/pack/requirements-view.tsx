@@ -34,8 +34,8 @@ export function RequirementsView({ outputs }: { outputs: BidOutputs }) {
               {analysis.evaluation_criteria.map((c) => (
                 <li key={c.criterion} className="text-sm">
                   <div className="flex justify-between gap-3">
-                    <span className="text-ink-2">{c.criterion}</span>
-                    <span className="font-mono text-xs text-muted">
+                    <span className="min-w-0 break-words text-ink-2">{c.criterion}</span>
+                    <span className="shrink-0 font-mono text-xs text-muted">
                       {c.weight_pct !== null ? `${c.weight_pct}%` : "n/a"}
                     </span>
                   </div>
@@ -53,12 +53,17 @@ export function RequirementsView({ outputs }: { outputs: BidOutputs }) {
         <div className="space-y-4">
           <Card>
             <Section title="Key dates">
-              <ul className="space-y-1.5 text-sm">
+              <ul className="space-y-2.5 text-sm">
                 {analysis.key_dates.map((d) => (
-                  <li key={d.label} className="flex items-start gap-2 text-ink-2">
+                  <li key={`${d.label}-${d.date}`} className="flex items-start gap-2 text-ink-2">
                     <CalendarDays className="mt-0.5 size-3.5 shrink-0 text-muted" />
-                    <span className="flex-1">{d.label}</span>
-                    <span className="font-mono text-xs whitespace-nowrap text-muted">{d.date}</span>
+                    {/* Dates are free text from the RFP and can be long, so both sides wrap. */}
+                    <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                      <span className="min-w-0 break-words">{d.label}</span>
+                      <span className="min-w-0 text-xs break-words text-muted tabular-nums">
+                        {d.date}
+                      </span>
+                    </div>
                   </li>
                 ))}
               </ul>

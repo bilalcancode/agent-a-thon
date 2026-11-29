@@ -229,7 +229,7 @@ export function reduceView(view: RunView, event: BidEvent): RunView {
         next.agents = updateAgent(view, event.agent, { status: "failed", activity: event.message });
         return next;
       }
-      return { ...next, status: "failed", error: event.message, endedAt: event.at };
+      return stopView(next, event.message, event.at);
 
     case "run_result":
       push({ id, kind: "finish", result: event.result, at: event.at });
@@ -242,5 +242,25 @@ export function reduceView(view: RunView, event: BidEvent): RunView {
 
 /** Marks a run as failed from outside the stream (network errors, rate limits). */
 export function failView(view: RunView, message: string): RunView {
-  return { ...view, status: "failed", error: message, endedAt: Date.now() };
+  return stopView(view, message, Date.now());
+}
+
+/**
+ * Ends a run early. Agents that were mid-task are marked stopped and any tool call
+ * still spinning is closed, so nothing on screen claims to be working any more.
+ */
+function stopView(view: RunView, message: string, at: number): RunView {
+  const agents = { ...view.agents };
+  for (const id of TEAM) {
+    const agent = agents[id];
+    if (agent.status === "working" || agent.status === "revising") {
+      agents[id] = { ...agent, status: "failed", activity: "Stopped before finishing" };
+    }
+  }
+  const feed = view.feed.map((item) =>
+    item.kind === "tool" && item.status === "running"
+      ? { ...item, status: "failed" as const }
+      : item,
+  );
+  return { ...view, agents, feed, status: "failed", error: message, endedAt: at };
 }

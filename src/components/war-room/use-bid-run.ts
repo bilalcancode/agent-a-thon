@@ -40,8 +40,10 @@ export function useReplay(title: string, events: readonly BidEvent[]) {
     speedRef.current = speed;
   }, [speed]);
 
+  // Next.js hides pages on navigation (React Activity) and re-runs this effect when the
+  // page is shown again, so playback resumes from the cursor rather than from zero.
+  // Only `restart` rewinds it.
   useEffect(() => {
-    cursor.current = 0;
     const playNext = () => {
       const i = cursor.current;
       if (i >= events.length) return;
@@ -51,8 +53,8 @@ export function useReplay(title: string, events: readonly BidEvent[]) {
         timer.current = setTimeout(playNext, delays.current[i + 1] / speedRef.current);
       }
     };
-    // A short beat before starting, so the page settles first.
-    timer.current = setTimeout(playNext, 700);
+    // A short beat before (re)starting, so the page settles first.
+    timer.current = setTimeout(playNext, cursor.current === 0 ? 700 : 300);
     return () => clearTimeout(timer.current);
   }, [events, runKey]);
 
@@ -65,6 +67,7 @@ export function useReplay(title: string, events: readonly BidEvent[]) {
 
   const restart = useCallback(() => {
     clearTimeout(timer.current);
+    cursor.current = 0;
     dispatch({ type: "reset", view: initialView(title, "replay") });
     setRunKey((k) => k + 1);
   }, [title]);
@@ -76,8 +79,8 @@ export function useReplay(title: string, events: readonly BidEvent[]) {
 export function useLiveRun() {
   const [view, dispatch] = useReducer(reducer, initialView("", "live"));
   const controller = useRef<AbortController>(undefined);
-
-  useEffect(() => () => controller.current?.abort(), []);
+  // No abort on unmount: Next.js hides this page when the reader navigates away
+  // (React Activity), and a run they started should keep going while they look around.
 
   const start = useCallback((title: string, rfpText: string) => {
     controller.current?.abort();

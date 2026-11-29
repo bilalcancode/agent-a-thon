@@ -49,7 +49,7 @@ export function BidPack({ view }: { view: RunView }) {
       <div
         role="tablist"
         aria-label="Bid pack"
-        className="flex shrink-0 gap-1 overflow-x-auto border-b border-line px-4"
+        className="flex shrink-0 gap-1 overflow-x-auto border-b border-line px-4 [scrollbar-width:none]"
       >
         {TABS.map((t) => {
           const ready = t.ready(view);
@@ -85,9 +85,9 @@ export function BidPack({ view }: { view: RunView }) {
         id="bid-pack-panel"
         role="tabpanel"
         aria-labelledby={`tab-${tab}`}
-        className="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-7"
+        className="min-h-0 flex-1 overflow-y-auto px-5 py-6 break-words sm:px-7"
       >
-        <div key={tab} className="animate-feed-in">
+        <div key={tab} className="min-w-0 animate-feed-in">
           {tab === "decision" && <DecisionView outputs={view.outputs} />}
           {tab === "requirements" && <RequirementsView outputs={view.outputs} />}
           {tab === "solution" && <SolutionView outputs={view.outputs} />}

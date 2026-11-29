@@ -38,11 +38,13 @@ export function WarRoom({
   subtitle,
   controls,
   banner,
+  backHref = "/#samples",
 }: {
   view: RunView;
   subtitle?: string;
   controls?: ReactNode;
   banner?: ReactNode;
+  backHref?: string;
 }) {
   const now = useNow(view.status === "running");
   const end = view.endedAt ?? now;
@@ -59,9 +61,9 @@ export function WarRoom({
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-3">
           <div className="flex items-center gap-4">
             <Link
-              href="/#samples"
+              href={backHref}
               className="inline-flex size-8 items-center justify-center rounded-full text-ink-2 ring-1 ring-line transition-colors hover:bg-surface hover:text-ink"
-              aria-label="Back to sample RFPs"
+              aria-label="Back to home"
             >
               <ArrowLeft className="size-4" />
             </Link>
