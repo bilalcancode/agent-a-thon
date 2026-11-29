@@ -25,17 +25,25 @@ Judging (equal weight): Completeness (incl. orchestration) · Creativity · Tech
 - Streaming NDJSON from one API route so the UI shows each agent step live
 - Models: `claude-sonnet-5-5` (reasoning/writing), `claude-haiku` (extraction/research)
 
+## Budget facts (verified)
+
+- One $25 cap shared by both models **and by the judges' runs**, so the default demo must cost $0.
+- Gateway headers on every response: `x-litellm-response-cost`, `x-litellm-key-spend`, `x-litellm-key-max-budget`, rate limit 60 RPM.
+- Budget guard: live runs stop at `LIVE_SPEND_LIMIT_USD` (default $20); after that the app serves replays.
+- Measured: probe agent ≈ $0.002 on Haiku, ≈ $0.045 on Sonnet.
+- Sonnet on the gateway rejects forced `tool_choice`; the runtime's final turn offers only `submit_result` instead.
+
 ## Milestones
 
 Each milestone: plan → build → verify (checklist) → commit → next.
 
-### M0 — Foundation & first deploy
+### M0 — Foundation & first deploy ✅
 - Scaffold Next.js + TS + Tailwind + ESLint; `.env.example`; server-only LLM client
 - `/api/health` route that pings the gateway (no secrets in response)
 - First commit, push to GitHub, import into Vercel, set env vars
 - **Verify:** `npm run build` + lint clean; live URL loads in private window; `/api/health` returns ok in production
 
-### M1 — Agent engine
+### M1 — Agent engine ✅
 - Agent abstraction: role, model, system prompt, tools, output schema
 - Tool-calling loop with step/turn limits and timeouts
 - Typed event stream (`agent_start`, `thought`, `tool_call`, `tool_result`, `output`, `handoff`, `revision`, `done`, `error`)
