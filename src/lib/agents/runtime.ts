@@ -6,12 +6,15 @@ import type {
   ChatCompletionTool,
 } from "openai/resources/chat/completions";
 import { getLlmClient, modelFor } from "@/lib/llm/client";
-import { addUsage, emptyUsage, readUsage } from "@/lib/llm/usage";
+import { readUsage } from "@/lib/llm/usage";
+import { addUsage, emptyUsage } from "./usage";
 import type { AgentDefinition, RunContext, ToolDefinition, Usage } from "./types";
 
 const SUBMIT_TOOL = "submit_result";
 const DEFAULT_MAX_TURNS = 8;
-const DEFAULT_MAX_TOKENS = 4096;
+/** Extra submit-only turns to fix a final submission that failed validation. */
+const REPAIR_TURNS = 2;
+const DEFAULT_MAX_TOKENS = 10_000;
 /** Tool output sent back to the model is capped to keep token spend predictable. */
 const MAX_TOOL_CONTENT_CHARS = 6000;
 
@@ -98,13 +101,15 @@ export async function runAgent<TOutput extends z.ZodType>(
 
   ctx.emit({ type: "agent_start", agent: agent.id, task: firstLine(task) });
 
-  for (let turn = 1; turn <= maxTurns; turn++) {
+  // After the work budget, a short repair window where the agent may only submit,
+  // so a submission that fails validation on the last turn can still be fixed.
+  for (let turn = 1; turn <= maxTurns + REPAIR_TURNS; turn++) {
     if (ctx.signal.aborted) throw new AgentError(agent.name, "run was cancelled");
 
-    // On the last turn, only the submit tool is offered so the agent must finish.
+    // Only the submit tool is offered from the last work turn on, so the agent must finish.
     // (Forced tool_choice isn't supported by every model behind the gateway.)
-    const isLastTurn = turn === maxTurns;
-    if (isLastTurn) {
+    const isLastTurn = turn >= maxTurns;
+    if (turn === maxTurns) {
       messages.push({
         role: "user",
         content: `This is your final turn. Call \`${SUBMIT_TOOL}\` now with your best result from the work so far.`,
@@ -126,8 +131,25 @@ export async function runAgent<TOutput extends z.ZodType>(
     addUsage(usage, callUsage);
     addUsage(ctx.usage, callUsage);
 
-    const message = data.choices[0]?.message;
+    const choice = data.choices[0];
+    if (process.env.DEBUG_AGENTS) {
+      console.debug(
+        `[debug] ${agent.id} turn ${turn}: finish=${choice?.finish_reason} out=${data.usage?.completion_tokens}`,
+      );
+    }
+    const message = choice?.message;
     if (!message) throw new AgentError(agent.name, "empty response from model");
+
+    // Output hit max_tokens: any tool call is truncated JSON, so discard it and ask for less.
+    if (choice.finish_reason === "length") {
+      messages.push({ role: "assistant", content: message.content || "(output cut off)" });
+      messages.push({
+        role: "user",
+        content:
+          "Your last response was cut off because it was too long. Be more concise: fewer items and shorter text.",
+      });
+      continue;
+    }
 
     const text = message.content?.trim();
     if (text) ctx.emit({ type: "thought", agent: agent.id, text });
@@ -161,7 +183,10 @@ export async function runAgent<TOutput extends z.ZodType>(
     }
   }
 
-  throw new AgentError(agent.name, `did not submit a valid result within ${maxTurns} turns`);
+  throw new AgentError(
+    agent.name,
+    `did not submit a valid result within ${maxTurns + REPAIR_TURNS} turns`,
+  );
 }
 
 type CallOutcome = { kind: "submitted"; output: unknown } | { kind: "content"; content: string };
@@ -178,6 +203,9 @@ async function executeCall(
   if (name === SUBMIT_TOOL) {
     const parsed = agent.output.safeParse(rawArgs);
     if (parsed.success) return { kind: "submitted", output: parsed.data };
+    if (process.env.DEBUG_AGENTS) {
+      console.debug(`[debug] ${agent.id} submit rejected: ${formatIssues(parsed.error)}`);
+    }
     return {
       kind: "content",
       content: `Result rejected, fix these fields and call ${SUBMIT_TOOL} again: ${formatIssues(parsed.error)}`,

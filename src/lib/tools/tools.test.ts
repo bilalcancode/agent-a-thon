@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { calculateEstimate, RATE_CARD } from "./estimate";
+import { calculateEstimate, RATE_CARD } from "./pricing";
 import { searchPassages, splitPassages } from "./rfp";
 
 describe("calculateEstimate", () => {
@@ -36,6 +36,26 @@ describe("calculateEstimate", () => {
 
   it("sorts roles by cost, highest first", () => {
     assert.equal(estimate.byRole[0].role, "senior_engineer");
+  });
+});
+
+describe("calculateEstimate with third-party costs", () => {
+  const estimate = calculateEstimate({
+    line_items: [{ workstream: "Build", role: "engineer", hours: 100 }],
+    duration_weeks: 4,
+    contingency_pct: 0,
+    other_costs: [
+      { item: "Accessibility audit", amount_usd: 5_000, recurring: false },
+      { item: "Hosting", amount_usd: 12_000, recurring: true },
+    ],
+  });
+
+  it("adds one-off costs to the implementation price", () => {
+    assert.equal(estimate.total, 100 * RATE_CARD.engineer + 5_000);
+  });
+
+  it("quotes recurring costs separately, outside the total", () => {
+    assert.equal(estimate.recurringAnnual, 12_000);
   });
 });
 

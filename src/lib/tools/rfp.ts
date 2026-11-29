@@ -43,7 +43,11 @@ export function searchPassages(rfp: string, query: string) {
 }
 
 const args = z.object({
-  query: z.string().min(2).max(200).describe("What to look for, e.g. 'data migration requirements'"),
+  query: z
+    .string()
+    .min(2)
+    .max(200)
+    .describe("What to look for, e.g. 'data migration requirements'"),
 });
 
 export const searchRfp: ToolDefinition<typeof args> = {
@@ -55,7 +59,11 @@ export const searchRfp: ToolDefinition<typeof args> = {
   async execute({ query }, ctx) {
     const hits = searchPassages(ctx.rfpText, query);
     if (hits.length === 0) {
-      return { ok: true, summary: "No matching passages", content: "Nothing found. Try other terms." };
+      return {
+        ok: true,
+        summary: "No matching passages",
+        content: "Nothing found. Try other terms.",
+      };
     }
     return {
       ok: true,

@@ -43,16 +43,6 @@ export function readUsage(
   };
 }
 
-export function addUsage(total: Usage, delta: Usage): void {
-  total.promptTokens += delta.promptTokens;
-  total.completionTokens += delta.completionTokens;
-  total.costUsd += delta.costUsd;
-}
-
-export function emptyUsage(): Usage {
-  return { promptTokens: 0, completionTokens: 0, costUsd: 0 };
-}
-
 /** False once known spend has reached the live-run limit. */
 export function isWithinLiveBudget(): boolean {
   return !lastBudget || lastBudget.spendUsd < LIVE_SPEND_LIMIT_USD;

@@ -9,7 +9,10 @@
     "lint": "eslint",
     "try-agent": "tsx --conditions=react-server scripts/try-agent.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --conditions=react-server --test src/**/*.test.ts"
+    "test": "tsx --conditions=react-server --test src/**/*.test.ts",
+    "bid": "tsx --conditions=react-server scripts/run-bid.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "next": "16.4.6",
@@ -26,6 +29,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "prettier": "^3.10.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5"

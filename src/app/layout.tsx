@@ -14,15 +14,13 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "BidRoom — AI bid team for RFP responses",
-  description: "A multi-agent team that analyzes an RFP, researches the client, designs the solution, estimates it, red-teams it and makes the bid/no-bid call.",
+  description:
+    "A multi-agent team that analyzes an RFP, researches the client, designs the solution, estimates it, red-teams it and makes the bid/no-bid call.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

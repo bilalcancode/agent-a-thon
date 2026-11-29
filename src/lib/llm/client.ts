@@ -11,8 +11,8 @@ export function getLlmClient(): OpenAI {
   client = new OpenAI({
     baseURL: env.LITELLM_BASE_URL,
     apiKey: env.LITELLM_API_KEY,
-    timeout: 90_000,
-    maxRetries: 2,
+    timeout: 150_000,
+    maxRetries: 1,
   });
   return client;
 }

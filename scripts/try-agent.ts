@@ -67,7 +67,11 @@ async function main() {
     },
   });
 
-  const { output, usage } = await runAgent(probe, "Prepare a quick pre-sales brief for this RFP.", ctx);
+  const { output, usage } = await runAgent(
+    probe,
+    "Prepare a quick pre-sales brief for this RFP.",
+    ctx,
+  );
   console.log("\nOutput:", JSON.stringify(output, null, 2));
   console.log(
     `\nUsage: ${usage.promptTokens} in / ${usage.completionTokens} out · $${usage.costUsd.toFixed(4)} · ${((Date.now() - started) / 1000).toFixed(1)}s`,

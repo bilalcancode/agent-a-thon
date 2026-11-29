@@ -29,11 +29,18 @@ const summaryResponse = z.object({
 });
 
 function stripHtml(html: string): string {
-  return html.replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  return html
+    .replace(/<[^>]+>/g, "")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&");
 }
 
 const searchArgs = z.object({
-  query: z.string().min(2).max(120).describe("Search terms, e.g. an organisation or programme name"),
+  query: z
+    .string()
+    .min(2)
+    .max(120)
+    .describe("Search terms, e.g. an organisation or programme name"),
 });
 
 export const wikipediaSearch: ToolDefinition<typeof searchArgs> = {
@@ -59,7 +66,10 @@ export const wikipediaSearch: ToolDefinition<typeof searchArgs> = {
     }
     return {
       ok: true,
-      summary: `Found ${hits.length} articles: ${hits.slice(0, 3).map((h) => h.title).join(", ")}`,
+      summary: `Found ${hits.length} articles: ${hits
+        .slice(0, 3)
+        .map((h) => h.title)
+        .join(", ")}`,
       content: hits.map((h) => `- ${h.title}: ${stripHtml(h.snippet)}`).join("\n"),
     };
   },
